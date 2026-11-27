@@ -223,7 +223,10 @@ local player = frame({
 -- every layer is centred on the cube by anchor, so rounding can't push anything off-centre.
 -- hollow layers are a transparent frame with an inside UIStroke instead of 4 overlapping strips
 for index, layer in CUBE_LAYERS do
-	local size = 1 - 2 * layer.outer
+	-- a UIStroke is drawn OUTSIDE its frame, so a hollow layer's frame is sized to the ring's
+	-- inner edge and the stroke grows outward to the ring's outer edge (mitered = square corners)
+	local edge = layer.inner or layer.outer
+	local size = 1 - 2 * edge
 	local layerFrame = frame({
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
@@ -236,6 +239,7 @@ for index, layer in CUBE_LAYERS do
 			Color = layer.color,
 			Thickness = (layer.inner - layer.outer) * BLOCK,
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			LineJoinMode = Enum.LineJoinMode.Miter,
 		}, layerFrame)
 	else
 		layerFrame.BackgroundColor3 = layer.color
